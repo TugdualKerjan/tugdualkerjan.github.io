@@ -997,7 +997,7 @@
     {
         "number": "124",
         "name": "Collezione Édition Gourmet Fettuccine",
-        "image": "https://www.barilla.com//-/media/images/fr_fr/products/groups/ranges/collezione_edition_gourmet/fettuccine_collection_gourmet_new.png",
+        "image": "images/124.png",
         "links": {
             "FRA": "https://www.barilla.com//-/media/images/fr_fr/products/groups/ranges/collezione_edition_gourmet/fettuccine_collection_gourmet_new.png"
         }
@@ -1005,7 +1005,7 @@
     {
         "number": "125",
         "name": "Collezione Édition Gourmet Lasagnette",
-        "image": "125.png",
+        "image": "images/125.png",
         "links": {
             "FRA": "https://www.barilla.com//-/media/images/fr_fr/products/groups/ranges/collezione_edition_gourmet/lasagnette_collection_gourmet_new.png"
         }
