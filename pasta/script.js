@@ -27,6 +27,18 @@ let geoJsonFeatures = [];
 let allPasta = [];
 let currentIndex = 0;
 
+// Country filter state. Codes match the keys of each pasta's "links" and the map's feature ids.
+const COUNTRY_NAMES = {
+    AUS: 'Australia', BEL: 'Belgium', BRA: 'Brazil', CAN: 'Canada', CHE: 'Switzerland',
+    CZE: 'Czech Republic', DEU: 'Germany', DNK: 'Denmark', ESP: 'Spain', FRA: 'France',
+    GRC: 'Greece', HRV: 'Croatia', HUN: 'Hungary', ISR: 'Israel', ITA: 'Italy',
+    KOR: 'South Korea', MEX: 'Mexico', NLD: 'Netherlands', POL: 'Poland', PRI: 'Puerto Rico',
+    PRT: 'Portugal', ROU: 'Romania', SGP: 'Singapore', SVN: 'Slovenia', SWE: 'Sweden',
+    TUR: 'Turkey', USA: 'United States',
+};
+let selectedCountry = null;
+let visibleIndices = [];
+
 // Initialize the map and layers
 function initMapAndList() {
     // Define the raster layer
@@ -67,6 +79,9 @@ function initMapAndList() {
 
             // Add the features to the source
             vectorSource.addFeatures(geoJsonFeatures);
+
+            // The pasta data may have arrived first, so colour the map now
+            if (allPasta.length) refreshMapColours();
         })
         .catch(error => console.error('Error fetching GeoJSON data:', error));
 
@@ -81,6 +96,14 @@ function initMapAndList() {
         });
 }
 
+
+function countryName(code) {
+    return COUNTRY_NAMES[code] || code;
+}
+
+function pastasIn(code) {
+    return allPasta.filter(pasta => code in pasta.links);
+}
 
 function isEaten(pasta) {
     return eatenSet.has(String(pasta.number));
@@ -137,6 +160,15 @@ function loadPasta(pastaData) {
         filmstrip.appendChild(thumb);
     });
 
+    const empty = document.createElement('p');
+    empty.className = 'filmstrip-empty';
+    empty.id = 'filmstripEmpty';
+    empty.hidden = true;
+    filmstrip.appendChild(empty);
+
+    setupCountryFilter();
+    visibleIndices = pastaData.map((_, index) => index);
+
     // Eaten progress (how many of the gallery's pastas have been eaten)
     updateEatenProgress();
 
@@ -144,12 +176,96 @@ function loadPasta(pastaData) {
     document.getElementById('prevPasta').addEventListener('click', () => cycle(-1));
     document.getElementById('nextPasta').addEventListener('click', () => cycle(1));
     document.addEventListener('keydown', (e) => {
+        // Arrow keys inside the country dropdown must change the country, not the pasta
+        if (e.target.matches('select, input')) return;
         if (e.key === 'ArrowLeft') cycle(-1);
         if (e.key === 'ArrowRight') cycle(1);
     });
 
     // Select the first item programmatically
     selectIndex(0);
+}
+
+function setupCountryFilter() {
+    const select = document.getElementById('countrySelect');
+    const codes = [...new Set(allPasta.flatMap(pasta => Object.keys(pasta.links)))];
+    codes.sort((a, b) => countryName(a).localeCompare(countryName(b)));
+    codes.forEach(code => {
+        const option = document.createElement('option');
+        option.value = code;
+        const left = pastasIn(code).filter(pasta => !isEaten(pasta)).length;
+        option.textContent = `${countryName(code)} (${left} to taste)`;
+        select.appendChild(option);
+    });
+
+    select.addEventListener('change', () => setCountry(select.value || null));
+    document.getElementById('untastedOnly').addEventListener('change', applyCountryFilter);
+
+    // Click a country to select it, click it again to clear. singleclick so that
+    // double-click zooming doesn't select and immediately clear the country.
+    map.on('singleclick', (e) => {
+        const code = countryWithPastaAt(e.pixel);
+        if (code) setCountry(code === selectedCountry ? null : code);
+    });
+
+    map.on('pointermove', (e) => {
+        if (e.dragging) return;
+        const code = countryWithPastaAt(e.pixel);
+        const target = map.getTargetElement();
+        target.style.cursor = code ? 'pointer' : '';
+        target.title = code ? countryName(code) : '';
+    });
+}
+
+// The country code under a map pixel, or null if there's no pasta listed for it.
+function countryWithPastaAt(pixel) {
+    const feature = map.forEachFeatureAtPixel(pixel, f => f);
+    const code = feature && feature.getId();
+    return code && pastasIn(code).length ? code : null;
+}
+
+function setCountry(code) {
+    selectedCountry = code;
+    document.getElementById('countrySelect').value = code || '';
+    applyCountryFilter();
+}
+
+// Show only the current country's pastas in the filmstrip.
+function applyCountryFilter() {
+    const untastedOnly = document.getElementById('untastedOnly').checked;
+
+    visibleIndices = [];
+    allPasta.forEach((pasta, index) => {
+        const matches = !selectedCountry || (
+            selectedCountry in pasta.links && !(untastedOnly && isEaten(pasta))
+        );
+        if (matches) visibleIndices.push(index);
+        document.querySelector(`.thumb[data-index="${index}"]`).hidden = !matches;
+    });
+
+    const hint = document.getElementById('countryHint');
+    if (selectedCountry) {
+        const inCountry = pastasIn(selectedCountry);
+        const tasted = inCountry.filter(isEaten).length;
+        hint.textContent = `${inCountry.length} pastas: ${tasted} tasted, ${inCountry.length - tasted} to go.`;
+    } else {
+        hint.textContent = 'Pick one here or click it on the map.';
+    }
+    document.getElementById('untastedToggle').hidden = !selectedCountry;
+
+    const empty = document.getElementById('filmstripEmpty');
+    empty.hidden = visibleIndices.length > 0;
+    if (selectedCountry) {
+        empty.textContent = `Everything sold in ${countryName(selectedCountry)} has been tasted 🤌`;
+    }
+
+    if (visibleIndices.includes(currentIndex)) {
+        selectIndex(currentIndex);
+    } else if (visibleIndices.length) {
+        selectIndex(visibleIndices[0]);
+    } else {
+        refreshMapColours();
+    }
 }
 
 function updateEatenProgress() {
@@ -161,9 +277,10 @@ function updateEatenProgress() {
 }
 
 function cycle(delta) {
-    if (!allPasta.length) return;
-    const next = (currentIndex + delta + allPasta.length) % allPasta.length;
-    selectIndex(next);
+    const count = visibleIndices.length;
+    if (!count) return;
+    const position = visibleIndices.indexOf(currentIndex);
+    selectIndex(visibleIndices[(position + delta + count) % count]);
 }
 
 function selectIndex(index) {
@@ -177,7 +294,7 @@ function selectIndex(index) {
     const activeThumb = thumbs[index];
     if (activeThumb) {
         activeThumb.classList.add('active');
-        activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        centerInFilmstrip(activeThumb);
     }
 
     // Update the stage (large selected pasta)
@@ -221,7 +338,18 @@ function selectIndex(index) {
     }
 
     // Highlight the countries on the map where this pasta is available
-    highlightCountries(pasta.name);
+    refreshMapColours();
+}
+
+// Scrolls the filmstrip only: moving the whole page would pull the map away mid-click.
+function centerInFilmstrip(thumb) {
+    const strip = document.getElementById('filmstrip');
+    const stripBox = strip.getBoundingClientRect();
+    const thumbBox = thumb.getBoundingClientRect();
+    strip.scrollTo({
+        left: strip.scrollLeft + thumbBox.left - stripBox.left - (stripBox.width - thumbBox.width) / 2,
+        behavior: 'smooth',
+    });
 }
 
 
@@ -239,6 +367,17 @@ const highlightStyle = new ol.style.Style({
     stroke: new ol.style.Stroke({
         color: 'rgba(13, 38, 79, 0.6)', // Dark blue border
         width: 1,
+    }),
+});
+
+// The country picked in the filter
+const selectedCountryStyle = new ol.style.Style({
+    fill: new ol.style.Fill({
+        color: 'rgba(13, 38, 79, 0.6)',
+    }),
+    stroke: new ol.style.Stroke({
+        color: 'rgba(13, 38, 79, 1)',
+        width: 2,
     }),
 });
 
@@ -260,15 +399,17 @@ const defaultStyle = new ol.style.Style({
 //     loadGeoJson(countries); // Load and style GeoJSON based on selected pasta
 // }
 
-function highlightCountries(pastaName) {
-    console.log(pastaCountries)
+function refreshMapColours() {
+    const countriesToHighlight = pastaCountries[allPasta[currentIndex].name] || [];
 
-    const countriesToHighlight = pastaCountries[pastaName] || [];
-
-    // Apply the highlight style to the features that match the selected pasta's countries
+    // The filter's country stands out from the countries selling the current pasta
     geoJsonFeatures.forEach((feature) => {
         const countryId = feature.getId();
-        feature.setStyle(countriesToHighlight.includes(countryId) ? highlightStyle : defaultStyle);
+        if (countryId === selectedCountry) {
+            feature.setStyle(selectedCountryStyle);
+        } else {
+            feature.setStyle(countriesToHighlight.includes(countryId) ? highlightStyle : defaultStyle);
+        }
     });
 }
 

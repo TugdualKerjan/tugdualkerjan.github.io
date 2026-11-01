@@ -49,7 +49,20 @@
 
 
     <main class="layout">
-        <div id="map" class="map"></div>
+        <div class="map-wrap">
+            <div id="map" class="map"></div>
+            <div class="country-filter">
+                <label class="country-filter-title" for="countrySelect">Pastas by country</label>
+                <select id="countrySelect">
+                    <option value="">All countries</option>
+                </select>
+                <p class="country-filter-hint" id="countryHint">Pick one here or click it on the map.</p>
+                <label class="country-filter-toggle" id="untastedToggle" hidden>
+                    <input type="checkbox" id="untastedOnly" checked>
+                    Not tasted yet only
+                </label>
+            </div>
+        </div>
 
         <section class="gallery">
             <div class="eaten-progress">

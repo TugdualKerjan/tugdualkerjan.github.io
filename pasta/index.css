@@ -56,6 +56,58 @@ h1 {
     border-radius: 8px; /* Consistent rounding */
 }
 
+/* Country filter — floats over the top-right corner of the map */
+.map-wrap {
+    position: relative;
+}
+
+.country-filter {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 230px;
+    max-width: calc(100% - 60px); /* leave room for the zoom buttons */
+    padding: 12px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.country-filter-title {
+    font-weight: 700;
+    color: rgba(13, 38, 79, 1);
+}
+
+.country-filter select {
+    width: 100%;
+    padding: 6px;
+    font-size: 1rem; /* below 16px, iOS zooms the page on focus */
+}
+
+.country-filter-hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.country-filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: #555;
+    cursor: pointer;
+}
+
+.country-filter-toggle[hidden] {
+    display: none;
+}
+
 /* Gallery — one card: selected-pasta showcase + the filmstrip, floating over the map */
 .gallery {
     position: relative;
@@ -265,6 +317,17 @@ h1 {
     flex: 1;
     min-width: 0;
     scroll-padding: 4px;
+}
+
+.filmstrip-empty {
+    margin: 0;
+    padding: 20px;
+    color: #555;
+    font-style: italic;
+}
+
+.thumb[hidden] {
+    display: none;
 }
 
 .thumb {
