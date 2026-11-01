@@ -249,7 +249,7 @@ function applyCountryFilter() {
         const tasted = inCountry.filter(isEaten).length;
         hint.textContent = `${inCountry.length} pastas: ${tasted} tasted, ${inCountry.length - tasted} to go.`;
     } else {
-        hint.textContent = 'Pick one here or click it on the map.';
+        hint.textContent = 'Pick one here or on the map.';
     }
     document.getElementById('untastedToggle').hidden = !selectedCountry;
 

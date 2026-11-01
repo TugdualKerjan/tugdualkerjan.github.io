@@ -531,3 +531,54 @@ h1 {
         font-size: 1.1rem;
     }
 }
+
+/* ─────────────── Touch screens: phones in either orientation, tablets ─────────────── */
+@media (max-width: 768px), (max-height: 500px) {
+    /* The filter sits under the map, so it hides nothing and the map doesn't move when it changes */
+    .country-filter {
+        position: static;
+        width: auto;
+        max-width: none;
+        margin-top: 10px;
+    }
+
+    .country-filter select {
+        min-height: 44px;
+    }
+
+    .country-filter-toggle {
+        min-height: 44px;
+    }
+
+    .country-filter-toggle input {
+        width: 20px;
+        height: 20px;
+    }
+
+    .gallery {
+        margin: 10px 0 0;
+    }
+
+    /* Results first: the thumbnails come straight after the filter, not below the fold */
+    .eaten-progress {
+        order: -2;
+    }
+
+    .filmstrip-row {
+        order: -1;
+        border-top: none;
+        padding-top: 0;
+    }
+
+    .nav-arrow {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Phones held sideways: the map needs most of the short screen to stay usable */
+@media (max-height: 500px) {
+    .map {
+        height: 80vh;
+    }
+}
