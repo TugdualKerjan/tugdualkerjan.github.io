@@ -1,0 +1,6 @@
+# [ASML LEGO MACHINE](https://rebrickable.com/mocs/MOC-215601/NightHawk11991/asml-twinscan-exe5000/#details)
+![](lego.png)
+
+ASML builds machines that manufacture the chips (tiny circuits) present in our everyday electronic devices. They're probably the most advanced piece of technology humankind has managed to create - from generating a specific wavelength by shooting lasers at tin droplets moving at more than 200 km/h in an hydrogen filled chamber, to the series of mirrors that reduce the circuit patterns and a platform capable of accelerating silicon wafers at 8g and a few atoms' worth of precision. One of the engineers decided to build his own LEGO version and publish the build on <a href="https://rebrickable.com/mocs/MOC-215601/NightHawk11991/asml-twinscan-exe5000/#details">Rebrickable</a>. More amazingly: They have a program that, based on delivery price, will optimize to buy all necessary parts for the cheapest possible price from 3rd party resellers. In total the build will have cost around ~80 CHF for ~600 pieces. 
+
+![](asmllego.jpeg)
